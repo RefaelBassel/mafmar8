@@ -1,0 +1,140 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+}
+
+html, body {
+  background: radial-gradient(ellipse at top, #302b63 0%, #1a1a2e 50%, #0f0f1f 100%);
+  color: #f5e6c8;
+  min-height: 100vh;
+  font-family: 'Heebo', system-ui, sans-serif;
+}
+
+body { direction: rtl; }
+
+/* Twinkling stars background */
+.stars-bg {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+.stars-bg::before, .stars-bg::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(1px 1px at 25% 12%, #fff, transparent),
+    radial-gradient(1px 1px at 70% 30%, #fff, transparent),
+    radial-gradient(1.5px 1.5px at 40% 60%, #fff, transparent),
+    radial-gradient(1px 1px at 85% 80%, #fff, transparent),
+    radial-gradient(1px 1px at 15% 90%, #fff, transparent),
+    radial-gradient(2px 2px at 55% 45%, #f5cf6e, transparent),
+    radial-gradient(1px 1px at 90% 10%, #fff, transparent);
+  background-size: 800px 600px;
+  opacity: 0.6;
+  animation: twinkle 4s infinite;
+}
+.stars-bg::after {
+  background-position: 200px 100px;
+  animation-delay: 2s;
+  opacity: 0.4;
+}
+@keyframes twinkle {
+  0%, 100% { opacity: 0.4; }
+  50% { opacity: 0.8; }
+}
+
+.card {
+  @apply bg-bg-card/80 backdrop-blur border border-gold/20 rounded-2xl shadow-2xl;
+}
+.btn {
+  @apply inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl font-semibold transition-all active:scale-95;
+}
+.btn-gold {
+  @apply btn bg-gold text-bg-deep hover:bg-gold-light shadow-lg shadow-gold/20;
+}
+.btn-outline {
+  @apply btn border border-gold/40 text-parchment hover:bg-gold/10;
+}
+.btn-danger {
+  @apply btn bg-ember text-white hover:bg-ember/90;
+}
+.input {
+  @apply w-full bg-bg-deep/60 border border-gold/30 rounded-xl px-4 py-3 text-parchment placeholder-parchment/40 focus:outline-none focus:border-gold focus:ring-2 focus:ring-gold/30;
+}
+.title { font-family: 'Frank Ruhl Libre', serif; }
+.rashi { font-family: 'Noto Rashi Hebrew', serif; }
+
+.hp-bar {
+  @apply relative h-3 bg-bg-deep rounded-full overflow-hidden border border-gold/30;
+}
+.hp-bar-fill { @apply h-full transition-all duration-500; }
+.hp-bar-fill.player { background: linear-gradient(90deg, #52c97a, #a3e9b9); }
+.hp-bar-fill.enemy { background: linear-gradient(90deg, #ff6b6b, #ffa5a5); }
+
+/* attack animation */
+.attack-right { animation: attackR 0.4s; }
+.attack-left  { animation: attackL 0.4s; }
+@keyframes attackR { 0%,100%{transform:translateX(0)} 50%{transform:translateX(40px)} }
+@keyframes attackL { 0%,100%{transform:translateX(0)} 50%{transform:translateX(-40px)} }
+
+.shake { animation: shake 0.4s; }
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-8px); }
+  75% { transform: translateX(8px); }
+}
+
+.victory { animation: victoryDance 0.6s ease-in-out infinite alternate; }
+@keyframes victoryDance {
+  from { transform: translateY(0) rotate(-5deg); }
+  to   { transform: translateY(-10px) rotate(5deg); }
+}
+.defeated { filter: grayscale(1) brightness(0.6); }
+
+/* parchment box */
+.parchment {
+  background: linear-gradient(180deg, #f5e6c8, #e8d7a8);
+  color: #3a2c12;
+  border: 2px solid #d4a843;
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.4), inset 0 0 0 1px rgba(58,44,18,0.1);
+  font-family: 'Frank Ruhl Libre', serif;
+  line-height: 1.9;
+}
+
+/* path on map */
+.map-path {
+  position: absolute;
+  width: 4px;
+  background: repeating-linear-gradient(180deg, #d4a843 0 12px, transparent 12px 24px);
+  z-index: 0;
+}
+
+/* confetti container */
+.confetti-piece {
+  position: absolute;
+  width: 8px; height: 14px;
+  animation: confettiFall linear forwards;
+}
+@keyframes confettiFall {
+  to { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+}
+
+/* mini-game canvas */
+canvas.minigame {
+  background: linear-gradient(180deg, #1d1738 0%, #0f0f1f 100%);
+  border: 2px solid #d4a843;
+  border-radius: 12px;
+  display: block;
+  width: 100%;
+  max-width: 480px;
+  height: auto;
+  touch-action: none;
+}
