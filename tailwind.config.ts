@@ -9,20 +9,24 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
+        // Light, high-contrast palette for accessibility.
+        // Class names stayed the same; the underlying values flipped to a light theme.
         bg: {
-          DEFAULT: '#1a1a2e',
-          deep: '#0f0f1f',
-          card: '#251f3d',
-          panel: '#302b63',
+          DEFAULT: '#fbf7ec', // warm cream page background
+          deep: '#f1ead4', // slightly deeper cream for inputs
+          card: '#ffffff', // white cards for max contrast with text
+          panel: '#fdf6e0', // light parchment panels
         },
         gold: {
-          DEFAULT: '#d4a843',
-          light: '#f5cf6e',
-          dark: '#a4842b',
+          DEFAULT: '#a4842b', // primary gold — darkened so it's readable on light bg
+          light: '#d4a843', // accent gold (highlights, borders)
+          dark: '#5e4a13', // very dark gold for headings
         },
-        parchment: '#f5e6c8',
-        ember: '#ff6b6b',
-        emerald: '#52c97a',
+        // "parchment" historically meant the default text color of the app.
+        // It is now a deep warm brown so it sits clearly on the cream background.
+        parchment: '#2a1d08',
+        ember: '#b3261e', // red — darkened for AA contrast on white
+        emerald: '#147a39', // green — darkened for AA contrast on white
       },
       fontFamily: {
         sans: ['Heebo', 'system-ui', 'sans-serif'],

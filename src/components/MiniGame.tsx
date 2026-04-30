@@ -92,20 +92,21 @@ function Runner({ onWin, onLose }: { onWin: () => void; onLose: () => void }) {
       // draw
       ctx.clearRect(0, 0, W, H);
       // ground
-      ctx.strokeStyle = '#d4a843';
+      ctx.strokeStyle = '#a4842b';
+      ctx.lineWidth = 3;
       ctx.beginPath();
       ctx.moveTo(0, ground);
       ctx.lineTo(W, ground);
       ctx.stroke();
       // player
-      ctx.fillStyle = '#f5cf6e';
+      ctx.fillStyle = '#5e4a13';
       ctx.fillRect(player.x, py, player.w, player.h);
       // obstacles
-      ctx.fillStyle = '#ff6b6b';
+      ctx.fillStyle = '#b3261e';
       for (const ox of s.obs) ctx.fillRect(ox, ground - 30, 30, 30);
       // hud
-      ctx.fillStyle = '#f5e6c8';
-      ctx.font = '16px Heebo';
+      ctx.fillStyle = '#2a1d08';
+      ctx.font = 'bold 16px Heebo';
       ctx.textAlign = 'left';
       ctx.fillText(`זמן: ${sec}s / 30`, 12, 20);
       raf = requestAnimationFrame(loop);
@@ -223,17 +224,33 @@ function Snake({ onWin, onLose }: { onWin: () => void; onLose: () => void }) {
           }
         }
       }
-      // draw
-      ctx.fillStyle = '#0f0f1f';
+      // draw — light theme
+      ctx.fillStyle = '#fdf6e0';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
-      ctx.fillStyle = '#f5cf6e';
-      ctx.font = '16px Heebo';
-      ctx.fillText('★', food.x * cell + 4, food.y * cell + 16);
-      ctx.fillStyle = '#52c97a';
-      snake.forEach((s, i) => {
+      // soft grid
+      ctx.strokeStyle = 'rgba(164, 132, 43, 0.15)';
+      ctx.lineWidth = 1;
+      for (let x = 0; x <= cols; x++) {
+        ctx.beginPath();
+        ctx.moveTo(x * cell, 0);
+        ctx.lineTo(x * cell, rows * cell);
+        ctx.stroke();
+      }
+      for (let y = 0; y <= rows; y++) {
+        ctx.beginPath();
+        ctx.moveTo(0, y * cell);
+        ctx.lineTo(cols * cell, y * cell);
+        ctx.stroke();
+      }
+      ctx.fillStyle = '#a4842b';
+      ctx.font = 'bold 18px Heebo';
+      ctx.fillText('★', food.x * cell + 3, food.y * cell + 17);
+      ctx.fillStyle = '#147a39';
+      snake.forEach((s) => {
         ctx.fillRect(s.x * cell + 2, s.y * cell + 2, cell - 4, cell - 4);
       });
-      ctx.fillStyle = '#f5e6c8';
+      ctx.fillStyle = '#2a1d08';
+      ctx.font = 'bold 16px Heebo';
       ctx.fillText(`אורך: ${snake.length} / ${target}`, 8, canvas.height - 8);
       raf = requestAnimationFrame(loop);
     }
@@ -336,18 +353,18 @@ function CoinsCatch({ onWin, onLose }: { onWin: () => void; onLose: () => void }
           items.splice(i, 1);
         }
       }
-      // draw
-      ctx.fillStyle = '#0f0f1f';
+      // draw — light theme
+      ctx.fillStyle = '#fdf6e0';
       ctx.fillRect(0, 0, W, H);
       // basket
-      ctx.fillStyle = '#d4a843';
+      ctx.fillStyle = '#5e4a13';
       ctx.fillRect(player.x, player.y, player.w, player.h);
       // items
       ctx.font = '24px serif';
       for (const it of items) ctx.fillText(it.type === 'star' ? '⭐' : '💀', it.x, it.y + 24);
       // hud
-      ctx.fillStyle = '#f5e6c8';
-      ctx.font = '16px Heebo';
+      ctx.fillStyle = '#2a1d08';
+      ctx.font = 'bold 16px Heebo';
       ctx.fillText(`כוכבים: ${collected}/${target}    חיים: ${'❤️'.repeat(lives)}`, 12, 20);
       raf = requestAnimationFrame(loop);
     }
