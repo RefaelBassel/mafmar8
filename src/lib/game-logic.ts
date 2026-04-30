@@ -1,5 +1,14 @@
 import { LESSONS } from './content';
 
+/**
+ * TEMPORARY: Mini-games are currently disabled while being fixed.
+ * When set to false, completing the boss battle alone is enough to unlock the
+ * next lesson and mark the current one as completed. The mini-game button is
+ * still available as an optional bonus.
+ * Set back to `true` once the mini-games are working again.
+ */
+export const REQUIRE_MINIGAME = false;
+
 export type LessonProgressClient = {
   lessonId: number;
   progress: number;
@@ -47,7 +56,7 @@ export function isLessonUnlocked(
   if (!prev) return false;
   // Last lesson has no mini-game requirement for previous unlock
   if (lessonId - 1 === 8) return prev.battleDone; // shouldn't happen, 8 is last
-  return prev.battleDone && prev.miniGameDone;
+  return prev.battleDone && (!REQUIRE_MINIGAME || prev.miniGameDone);
 }
 
 export function lessonStatus(
@@ -58,8 +67,11 @@ export function lessonStatus(
   if (!isLessonUnlocked(lessonId, lessons, isExpert)) return 'locked';
   const cur = lessons.find((l) => l.lessonId === lessonId && l.isExpert === isExpert);
   if (!cur) return 'available';
-  // Lesson 8 has no mini-game
-  const completedCondition = lessonId === 8 ? cur.battleDone : cur.battleDone && cur.miniGameDone;
+  // Lesson 8 has no mini-game; while REQUIRE_MINIGAME is off, battle alone counts as completed
+  const completedCondition =
+    lessonId === 8 || !REQUIRE_MINIGAME
+      ? cur.battleDone
+      : cur.battleDone && cur.miniGameDone;
   if (completedCondition) return 'completed';
   if (cur.quizBest >= 50 && !cur.battleDone) return 'battle-ready';
   return 'available';
@@ -70,7 +82,7 @@ export function expertUnlocked(lessons: LessonProgressClient[]) {
   const regular = lessons.filter((l) => !l.isExpert);
   const completed = regular.filter((l) => {
     const isLast = l.lessonId === 8;
-    return isLast ? l.battleDone : l.battleDone && l.miniGameDone;
+    return isLast || !REQUIRE_MINIGAME ? l.battleDone : l.battleDone && l.miniGameDone;
   });
   return completed.length >= 8;
 }

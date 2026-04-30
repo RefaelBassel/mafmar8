@@ -141,8 +141,11 @@ export default function LessonPage() {
           </Link>
         )}
         {lp?.battleDone && !lp.miniGameDone && id !== 8 && (
-          <Link href={`/minigame/${id}`} className="btn-gold w-full mt-4 block text-center text-lg">
-            🎮 מיני משחק
+          <Link
+            href={`/minigame/${id}`}
+            className="btn-outline w-full mt-4 block text-center"
+          >
+            🎮 מיני משחק (בונוס — לא חובה להתקדם)
           </Link>
         )}
       </div>

@@ -181,14 +181,13 @@ export default function BattlePage() {
             <h2 className="title text-3xl text-emerald">ניצחת!</h2>
             <p className="text-parchment/80">הבסת את {guardian.name}</p>
             <p className="text-2xl text-gold">+{pointsEarned + 100} נקודות</p>
-            <div className="flex gap-2 justify-center pt-3">
-              {id === 8 ? (
-                <Link href={isExpert ? '/expert' : '/map'} className="btn-gold">
-                  חזרה למפה
-                </Link>
-              ) : (
-                <Link href={isExpert ? `/expert` : `/minigame/${id}`} className="btn-gold">
-                  {isExpert ? 'חזרה למפת המומחים' : '🎮 למיני משחק'}
+            <div className="flex flex-wrap gap-2 justify-center pt-3">
+              <Link href={isExpert ? '/expert' : '/map'} className="btn-gold">
+                {isExpert ? 'חזרה למפת המומחים' : 'המשך לשלב הבא →'}
+              </Link>
+              {id !== 8 && !isExpert && (
+                <Link href={`/minigame/${id}`} className="btn-outline text-sm">
+                  🎮 מיני משחק (בונוס)
                 </Link>
               )}
             </div>
