@@ -72,9 +72,11 @@ export default function LessonPage() {
     setStudent(updated);
   }
 
-  async function onMatchComplete(matched: number) {
+  async function onMatchComplete(matched: number, total: number) {
     if (!student) return;
-    const earned = matched * 10 + 30;
+    const isPerfect = matched === total;
+    // 10 points per correct match. Perfect-round bonus only when nothing was missed.
+    const earned = matched * 10 + (isPerfect ? 30 : 0);
     const updated = await apiSave({
       studentId: student.id,
       points: student.points + earned,
@@ -307,7 +309,13 @@ function FlashcardsTab({ id }: { id: number }) {
   return null;
 }
 
-function MatchTab({ id, onComplete }: { id: number; onComplete: (n: number) => void }) {
+function MatchTab({
+  id,
+  onComplete,
+}: {
+  id: number;
+  onComplete: (matched: number, total: number) => void;
+}) {
   if (id === 1) return <MatchGame terms={DISCUSSION_TERMS} onComplete={onComplete} />;
   if (id === 2) return <MatchGame terms={DISCUSSION_TERMS_2} onComplete={onComplete} />;
   if (id === 3)

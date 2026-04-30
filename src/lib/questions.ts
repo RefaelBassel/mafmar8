@@ -22,6 +22,21 @@ function pickWrong<T>(pool: T[], correct: T, n: number, eq: (a: T, b: T) => bool
   return shuffle(candidates).slice(0, n);
 }
 
+/**
+ * Randomize the position of the correct answer within an existing question.
+ * Used for hardcoded quiz banks (Punctuation, MDT) where the correct answer
+ * was authored at index 0.
+ */
+export function shuffleQuestion(q: QuizQuestion): QuizQuestion {
+  const indexed = q.options.map((opt, i) => ({ opt, i }));
+  const reordered = shuffle(indexed);
+  return {
+    ...q,
+    options: reordered.map((x) => x.opt),
+    correct: reordered.findIndex((x) => x.i === q.correct),
+  };
+}
+
 export function buildTermQuiz(terms: Term[], count = 8): QuizQuestion[] {
   const sample = shuffle(terms).slice(0, Math.min(count, terms.length));
   return sample.map((t) => {
@@ -131,22 +146,24 @@ export function buildExpertTermQuiz(terms: Term[], count = 8): QuizQuestion[] {
 
 export function buildLessonQuiz(lessonId: number, isExpert = false): QuizQuestion[] {
   if (lessonId === 1) {
-    return isExpert ? buildExpertTermQuiz(DISCUSSION_TERMS, 8) : buildTermQuiz(DISCUSSION_TERMS, 8);
+    const qs = isExpert ? buildExpertTermQuiz(DISCUSSION_TERMS, 8) : buildTermQuiz(DISCUSSION_TERMS, 8);
+    return qs.map(shuffleQuestion);
   }
   if (lessonId === 2) {
-    return isExpert ? buildExpertTermQuiz(DISCUSSION_TERMS_2, 8) : buildTermQuiz(DISCUSSION_TERMS_2, 8);
+    const qs = isExpert ? buildExpertTermQuiz(DISCUSSION_TERMS_2, 8) : buildTermQuiz(DISCUSSION_TERMS_2, 8);
+    return qs.map(shuffleQuestion);
   }
-  if (lessonId === 3) return buildSedarimQuiz(8);
-  if (lessonId === 4) return buildRashiQuiz(8);
-  if (lessonId === 5) return shuffle(PUNCTUATION_QUIZ);
-  if (lessonId === 6) return shuffle(MDT_QUIZ);
+  if (lessonId === 3) return buildSedarimQuiz(8).map(shuffleQuestion);
+  if (lessonId === 4) return buildRashiQuiz(8).map(shuffleQuestion);
+  if (lessonId === 5) return shuffle(PUNCTUATION_QUIZ).map(shuffleQuestion);
+  if (lessonId === 6) return shuffle(MDT_QUIZ).map(shuffleQuestion);
   if (lessonId === 7) {
     // mixed practice: 3 terms, 2 mishna, 2 punctuation, 3 mdt = 10
     const terms = buildTermQuiz([...DISCUSSION_TERMS, ...DISCUSSION_TERMS_2], 3);
     const mishna = buildSedarimQuiz(2);
     const punct = shuffle(PUNCTUATION_QUIZ).slice(0, 2);
     const mdt = shuffle(MDT_QUIZ).slice(0, 3);
-    return shuffle([...terms, ...mishna, ...punct, ...mdt]);
+    return shuffle([...terms, ...mishna, ...punct, ...mdt]).map(shuffleQuestion);
   }
   if (lessonId === 8) {
     // final exam: 4 terms, 3 mishna, 2 rashi, 2 punctuation, 3 mdt = 14
@@ -155,7 +172,7 @@ export function buildLessonQuiz(lessonId: number, isExpert = false): QuizQuestio
     const rashi = buildRashiQuiz(2);
     const punct = shuffle(PUNCTUATION_QUIZ).slice(0, 2);
     const mdt = shuffle(MDT_QUIZ).slice(0, 3);
-    return shuffle([...terms, ...mishna, ...rashi, ...punct, ...mdt]);
+    return shuffle([...terms, ...mishna, ...rashi, ...punct, ...mdt]).map(shuffleQuestion);
   }
   return [];
 }
@@ -165,5 +182,5 @@ export function buildArenaQuiz(count = 20): QuizQuestion[] {
   const mishna = buildSedarimQuiz(5);
   const punct = shuffle(PUNCTUATION_QUIZ).slice(0, 3);
   const mdt = shuffle(MDT_QUIZ).slice(0, 4);
-  return shuffle([...terms, ...mishna, ...punct, ...mdt]).slice(0, count);
+  return shuffle([...terms, ...mishna, ...punct, ...mdt]).slice(0, count).map(shuffleQuestion);
 }
