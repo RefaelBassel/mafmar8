@@ -99,11 +99,27 @@ export default function TeacherPage() {
 
   if (!data) return <main className="p-6 text-center">טוען...</main>;
 
-  const studs: any[] = data.students;
+  const rawStuds: any[] = data.students;
+  // Sort by achievement: points → battles won → progress (all descending).
+  // Inactive students (0 points & 0 battles) sink to the bottom but stay alphabetical there.
+  const studs = [...rawStuds].sort((a, b) => {
+    if (b.points !== a.points) return b.points - a.points;
+    if (b.battlesWon !== a.battlesWon) return b.battlesWon - a.battlesWon;
+    if (b.avgProgress !== a.avgProgress) return b.avgProgress - a.avgProgress;
+    return a.name.localeCompare(b.name, 'he');
+  });
   const totalPoints = studs.reduce((a, s) => a + s.points, 0);
   const avgPoints = studs.length ? Math.round(totalPoints / studs.length) : 0;
   const totalProgress = studs.reduce((a, s) => a + s.avgProgress, 0);
   const avgProgress = studs.length ? Math.round(totalProgress / studs.length) : 0;
+
+  function rankBadge(idx: number, points: number) {
+    if (points === 0) return <span className="text-parchment/40">–</span>;
+    if (idx === 0) return <span title="מקום ראשון">🥇</span>;
+    if (idx === 1) return <span title="מקום שני">🥈</span>;
+    if (idx === 2) return <span title="מקום שלישי">🥉</span>;
+    return <span className="text-parchment/60 text-sm">#{idx + 1}</span>;
+  }
 
   return (
     <main className="pb-12">
@@ -145,6 +161,7 @@ export default function TeacherPage() {
           <table className="w-full text-sm">
             <thead className="text-gold-light">
               <tr>
+                <th className="p-2 text-center w-12">דירוג</th>
                 <th className="text-right p-2">שם</th>
                 <th className="p-2">דמות</th>
                 <th className="p-2">נקודות</th>
@@ -155,17 +172,27 @@ export default function TeacherPage() {
               </tr>
             </thead>
             <tbody>
-              {studs.map((s) => {
+              {studs.map((s, idx) => {
                 const ch = CHARACTERS.find((c) => c.id === s.character);
+                const isTop3 = idx < 3 && s.points > 0;
                 return (
-                  <tr key={s.id} className="border-t border-gold/10">
+                  <tr
+                    key={s.id}
+                    className={`border-t border-gold-light/20 ${
+                      isTop3 ? 'bg-gold-light/10' : ''
+                    }`}
+                  >
+                    <td className="p-2 text-center text-xl">{rankBadge(idx, s.points)}</td>
                     <td className="p-2 font-bold">{s.name}</td>
                     <td className="p-2 text-center text-2xl">{ch?.emoji ?? '–'}</td>
-                    <td className="p-2 text-center text-gold">{s.points}</td>
+                    <td className="p-2 text-center text-gold font-bold">{s.points}</td>
                     <td className="p-2 text-center">{s.battlesWon}/8</td>
                     <td className="p-2">
                       <div className="hp-bar w-24 mx-auto">
-                        <div className="hp-bar-fill player" style={{ width: `${s.avgProgress}%` }} />
+                        <div
+                          className="hp-bar-fill player"
+                          style={{ width: `${s.avgProgress}%` }}
+                        />
                       </div>
                       <div className="text-xs text-center mt-1">{s.avgProgress}%</div>
                     </td>
@@ -185,7 +212,7 @@ export default function TeacherPage() {
               })}
               {studs.length === 0 && (
                 <tr>
-                  <td colSpan={7} className="text-center p-6 text-parchment/60">
+                  <td colSpan={8} className="text-center p-6 text-parchment/60">
                     עדיין אין תלמידים
                   </td>
                 </tr>
